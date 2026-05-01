@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Report – {{ student_name }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0f0f13;
+      --surface: #1a1a24;
+      --surface2: #22222f;
+      --border: #2e2e3e;
+      --accent: #6366f1;
+      --text: #e8e8f0;
+      --muted: #8888a0;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 16px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 40% at 20% 10%, rgba(99,102,241,0.10) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .wrap { max-width: 680px; margin: 0 auto; position: relative; }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 500;
+      margin-bottom: 24px;
+      transition: color 0.2s;
+    }
+    .back-btn:hover { color: var(--text); }
+
+    .page-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2rem;
+      font-weight: 400;
+      margin-bottom: 4px;
+    }
+
+    .page-subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .method-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(99,102,241,0.12);
+      border: 1px solid rgba(99,102,241,0.3);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #a5b4fc;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .dot { width: 7px; height: 7px; background: #6366f1; border-radius: 50%; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    /* Scores grid */
+    .scores-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    .score-tile {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 12px;
+      text-align: center;
+    }
+
+    .score-tile .val {
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: #a5b4fc;
+      line-height: 1;
+      margin-bottom: 5px;
+    }
+
+    .score-tile .lbl {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Sentiment */
+    .sentiment-pill {
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 1rem;
+      font-weight: 600;
+      background: rgba(99,102,241,0.12);
+      border: 1px solid rgba(99,102,241,0.3);
+      color: #c7d2fe;
+    }
+
+    /* Feedback */
+    .feedback-text {
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: #c8c8dc;
+    }
+
+    /* Chart */
+    .chart-wrap { max-height: 220px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back-btn" href="/">← Back to predictor</a>
+
+  <div class="method-tag"><div class="dot"></div>Logistic Regression · 4-Tier Classifier</div>
+
+  <h1 class="page-title">{{ student_name }}'s Report</h1>
+  <p class="page-subtitle">Method 1 — Performance analysis powered by Logistic Regression</p>
+
+  <!-- Scores -->
+  <div class="card">
+    <div class="card-title">Score Breakdown</div>
+    <div class="scores-grid">
+      <div class="score-tile"><div class="val">{{ math_score }}</div><div class="lbl">Math</div></div>
+      <div class="score-tile"><div class="val">{{ science_score }}</div><div class="lbl">Science</div></div>
+      <div class="score-tile"><div class="val">{{ english_score }}</div><div class="lbl">English</div></div>
+      <div class="score-tile"><div class="val">{{ avg }}</div><div class="lbl">Average</div></div>
+      <div class="score-tile"><div class="val">{{ attendance }}%</div><div class="lbl">Attendance</div></div>
+      <div class="score-tile"><div class="val">{{ study_hours }}h</div><div class="lbl">Study/Week</div></div>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="card">
+    <div class="card-title">Subject Score Chart</div>
+    <div class="chart-wrap">
+      <canvas id="scoreChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Sentiment -->
+  <div class="card">
+    <div class="card-title">Logistic Regression Sentiment</div>
+    <div class="sentiment-pill">{{ sentiment }}</div>
+  </div>
+
+  <!-- Feedback -->
+  <div class="card">
+    <div class="card-title">AI-Generated Feedback</div>
+    <p class="feedback-text">{{ feedback }}</p>
+  </div>
+</div>
+
+<script>
+  const ctx = document.getElementById('scoreChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Math', 'Science', 'English'],
+      datasets: [{
+        label: 'Score / 100',
+        data: [{{ math_score }}, {{ science_score }}, {{ english_score }}],
+        backgroundColor: ['rgba(99,102,241,0.6)', 'rgba(139,92,246,0.6)', 'rgba(167,139,250,0.6)'],
+        borderColor:     ['rgba(99,102,241,1)',   'rgba(139,92,246,1)',   'rgba(167,139,250,1)'],
+        borderWidth: 2,
+        borderRadius: 8,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: {
+          beginAtZero: true, max: 100,
+          grid: { color: 'rgba(255,255,255,0.05)' },
+          ticks: { color: '#8888a0', font: { size: 11 } }
+        },
+        x: {
+          grid: { display: false },
+          ticks: { color: '#c8c8dc', font: { size: 13, weight: '600' } }
+        }
+      }
+    }
+  });
+</script>
+</body>
+</html>
